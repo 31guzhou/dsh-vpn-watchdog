@@ -1,0 +1,8 @@
+# 本地笔记（不进公开仓库）
+NOTES.md
+HANDOFF.md
+
+# 依赖与临时文件
+node_modules/
+*.log
+.DS_Store

@@ -1,0 +1,47 @@
+{
+  "name": "@local/dsh-vpn-watchdog",
+  "version": "1.1.0",
+  "private": true,
+  "description": "代理看门狗控制台（Windows / macOS）：启动/停止看门狗、查流量、恢复网络、带代理运行、提交推送。不注册 agent 工具，不注入提示词，0 token。",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "proxy",
+    "watchdog"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "README.md",
+    "index.js",
+    "client.js",
+    "metrics.js",
+    "paths.js",
+    "start-silent.ps1",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

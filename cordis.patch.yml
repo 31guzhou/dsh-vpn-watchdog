@@ -1,0 +1,4 @@
+- insert:
+    - id: vpn-watchdog
+      name: '@local/dsh-vpn-watchdog'
+      config: {}

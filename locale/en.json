@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Proxy Watchdog",
+    "description": "Control panel for the proxy watchdog (Windows / macOS): start/stop, traffic, restore the network, run with the proxy, commit and push. Local only, no tools, zero tokens."
+  }
+}
