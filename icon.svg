@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Proxy watchdog">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Proxy watchdog">
   <defs>
-    <linearGradient id="vw-shield" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6ea8ff"/>
-      <stop offset="1" stop-color="#3f6fd8"/>
+    <linearGradient id="vwShield" x1="18" y1="4" x2="18" y2="32.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6BA5FF"/>
+      <stop offset="1" stop-color="#2F6BE4"/>
     </linearGradient>
+    <mask id="vwPulse">
+      <rect width="36" height="36" fill="#ffffff"/>
+      <path d="M11.2 18.8h3.6l2.1-5.6 2.9 10.4 1.9-4.8h3.2" fill="none" stroke="#000000" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
   </defs>
-  <rect x="2" y="4" width="60" height="56" rx="13" fill="#f2f6fc"/>
-  <rect x="2" y="4" width="60" height="56" rx="13" fill="none" stroke="#cfdcee" stroke-width="1.5"/>
-  <path d="M32 12l15 6.2v13.4C47 40 41.2 47.2 32 50.5 22.8 47.2 17 40 17 31.6V18.2L32 12z" fill="url(#vw-shield)"/>
-  <path d="M25.5 31.5l4.4 4.4 8.6-9" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="46.5" cy="47.5" r="8.5" fill="#ffffff" stroke="#cfdcee" stroke-width="1.5"/>
-  <path d="M43 50.5c0-2.6 1.8-4.6 4-4.6s4 2 4 4.6" fill="none" stroke="#3f6fd8" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="47" cy="43.8" r="2" fill="#3f6fd8"/>
+  <path d="M18 4 29 8v9.7c0 6.4-4.6 11.7-11 14.6C11.6 29.4 7 24.1 7 17.7V8z" fill="url(#vwShield)" mask="url(#vwPulse)"/>
 </svg>
