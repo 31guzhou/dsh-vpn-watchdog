@@ -107,19 +107,19 @@ last 50 lines of stdout/stderr.
 
 **中文**
 
-- 仓库位置按顺序找：`VPN_WATCHDOG_ROOT` → 常见克隆路径（Windows：`D:\all\1-vpn`、`%USERPROFILE%\proxy-watchdog`、`…\Documents\proxy-watchdog`；macOS：`~/proxy-watchdog`、`~/code/…`、`~/src/…`、`~/Documents/…`）。判据是那个标记文件在不在。
+- 仓库位置按顺序找：`VPN_WATCHDOG_ROOT` 环境变量 → **本机配置** `%USERPROFILE%\.dsh\vpn-watchdog\root.txt`（macOS：`~/.dsh/vpn-watchdog/root.txt`，一行仓库根路径）→ 常见克隆路径（Windows：`%USERPROFILE%\proxy-watchdog`、`…\Documents\proxy-watchdog`；macOS：`~/proxy-watchdog`、`~/code/…`、`~/src/…`、`~/Documents/…`）。判据是那个标记文件在不在。**源码里不内置任何具体路径**：克隆到哪，就在 `root.txt` 里写一行。
 - 中转口**不写死**：先读 `config.json`，再叠加 `config.local.json`（和看门狗自己的合并规则一致，深层覆盖），所以改了 `relay_port` 面板会跟着变。
 - 脚本目录 = 仓库目录（Windows）/ 仓库的 `mac/`（macOS）；状态与日志在各自的 `state/`、`logs/`。
 
 | 环境变量 | 作用 |
 |---|---|
-| `VPN_WATCHDOG_ROOT` | 指定仓库根（优先于自动探测；写仓库根，不是 `mac/`） |
+| `VPN_WATCHDOG_ROOT` | 指定仓库根（优先于 `root.txt` 与自动探测；写仓库根，不是 `mac/`） |
 | `VPN_WATCHDOG_PYTHON` | macOS 上的 python3 可执行文件（DSH 从 launchd 启动时 PATH 可能很窄） |
 | `VPN_WATCHDOG_GIT` | git 可执行文件 |
 
 **English**
 
-- The repo is located by `VPN_WATCHDOG_ROOT`, then a list of common clone paths (see above); the marker file decides.
+- The repo is located by the `VPN_WATCHDOG_ROOT` env var, then the **local config** `%USERPROFILE%\.dsh\vpn-watchdog\root.txt` (`~/.dsh/vpn-watchdog/root.txt` on macOS; one line, the repo root), then a list of common clone paths (see above); the marker file decides. **No concrete path is baked into the source** — wherever you clone it, write one line into `root.txt`.
 - The relay port is **not hard-coded**: `config.json` is read, then `config.local.json` is layered on top (the same deep merge the watchdog performs), so a changed `relay_port` is picked up.
 - The script directory is the repo (Windows) or the repo's `mac/` (macOS); state and logs live in the matching `state/` and `logs/`.
 - Environment overrides: `VPN_WATCHDOG_ROOT` (repo root, not `mac/`), `VPN_WATCHDOG_PYTHON` (macOS python3), `VPN_WATCHDOG_GIT` (git binary).
@@ -204,7 +204,7 @@ cross-site gets a 403.
 | 现象 | 处理 |
 |---|---|
 | 侧栏没有「看门狗」 | profile 的 bundles 里有没有 `@local/dsh-vpn-watchdog`；`cordis.patch.yml` 在不在安装目录里 |
-| 面板显示"找不到看门狗仓库" | 设 `VPN_WATCHDOG_ROOT` 指向 clone 目录；Windows 要有 `watchdog.ps1`，macOS 要有 `mac/watchdog.py` |
+| 面板显示"找不到看门狗仓库" | 往 `%USERPROFILE%\.dsh\vpn-watchdog\root.txt` 写一行 clone 目录；或设 `VPN_WATCHDOG_ROOT`。Windows 要有 `watchdog.ps1`，macOS 要有 `mac/watchdog.py`。改完重启 DSH |
 | 点了启动，输出区没动静 | 看 `logs/watchdog_*.log`（面板 `/log` 也能看）；Windows 上确认 17890 没被别人占 |
 | 状态灯一直"已停止"，但进程在 | 端口可能被改过 → 面板读的是 `config.json` + `config.local.json` 的 `relay_port` |
 | 停止/恢复点了没反应 | 输出区有 `[exit 1]` 就是脚本自己失败，按看门狗仓库的 `TROUBLESHOOTING.md` 排查 |

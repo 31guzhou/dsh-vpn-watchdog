@@ -1,8 +1,12 @@
 /**
  * 平台与目录解析 —— Windows 用仓库根目录，macOS 用仓库里的 mac/ 子目录。
  *
- * 位置来源优先级：环境变量 VPN_WATCHDOG_ROOT > 常见克隆路径里能找到标记文件的那个。
- * 环境变量写仓库根（含 watchdog.ps1 或 mac/watchdog.py 的那层），不是 mac/ 本身。
+ * 位置来源优先级：
+ *   1. 环境变量 VPN_WATCHDOG_ROOT
+ *   2. 本机配置文件 ~/.dsh/vpn-watchdog/root.txt（第一行非空文本）
+ *   3. 常见克隆路径里能找到标记文件的那个
+ * 环境变量/配置文件都写仓库根（含 watchdog.ps1 或 mac/watchdog.py 的那层），不是 mac/ 本身。
+ * 刻意不内置任何具体路径：仓库是公开的，本机位置只该存在于本机配置里。
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -20,10 +24,28 @@ const MARKERS = {
   macos: join('mac', 'watchdog.py'),
 }
 
+/** 本机配置文件：一行仓库根路径。面板「设置根目录」按钮写的就是它。 */
+export function rootConfigFile() {
+  return join(homedir(), '.dsh', 'vpn-watchdog', 'root.txt')
+}
+
+/** 读本机配置里的仓库根，读不到返回空串。 */
+export function readRootConfig() {
+  try {
+    const text = readFileSync(rootConfigFile(), 'utf8').replace(/^\uFEFF/, '')
+    const line = text.split(/\r?\n/).map((s) => s.trim()).find((s) => s.length > 0)
+    return line ?? ''
+  } catch {
+    return ''
+  }
+}
+
 function candidates() {
   const list = []
   const env = process.env.VPN_WATCHDOG_ROOT
   if (env) list.push(env)
+  const configured = readRootConfig()
+  if (configured) list.push(configured)
   const home = homedir()
   if (process.platform === 'darwin') {
     for (const dir of ['proxy-watchdog', join('code', 'proxy-watchdog'), join('src', 'proxy-watchdog'), join('Documents', 'proxy-watchdog')]) {
