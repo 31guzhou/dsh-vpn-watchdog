@@ -30,7 +30,9 @@ function candidates() {
       list.push(join(home, dir))
     }
   } else if (process.platform === 'win32') {
-    list.push('D:\\all\\1-vpn', join(home, 'proxy-watchdog'), join(home, 'Documents', 'proxy-watchdog'))
+    for (const dir of ['proxy-watchdog', join('Documents', 'proxy-watchdog')]) {
+      list.push(join(home, dir))
+    }
   }
   return list
 }
