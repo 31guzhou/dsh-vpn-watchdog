@@ -25,9 +25,18 @@ const MAX_LINES = 4000
 const IS_WIN = process.platform === 'win32'
 const IS_MAC = process.platform === 'darwin'
 
-const APP = resolveApp()
+let APP = resolveApp()
 const SETTINGS = readSettings(APP)
 const RELAY_PORT = SETTINGS.relay_port
+
+/**
+ * 仓库根可能在面板启动之后才就位（用户后来才写 root.txt / 设 VPN_WATCHDOG_ROOT）。
+ * 只要还没找到，就每次重新探测一遍：补完配置刷新面板即可恢复，不用重启 DSH。
+ */
+function app() {
+  if (APP.root === null) APP = resolveApp()
+  return APP
+}
 
 /** git：优先环境变量，其次 Windows 默认安装路径，最后交给 PATH。 */
 function gitExe() {
@@ -127,10 +136,10 @@ function isTrusted(request) {
 }
 
 function requireApp() {
-  if (APP.root === null) {
+  if (app().root === null) {
     throw new Error('找不到看门狗仓库：设 VPN_WATCHDOG_ROOT 指向 clone 目录（Windows 需含 watchdog.ps1，macOS 需含 mac/watchdog.py）')
   }
-  return APP.root
+  return app().root
 }
 
 /** 中转口是否在监听 —— 看门狗“活着”的权威判据。 */
@@ -152,8 +161,8 @@ function relayListening(port = RELAY_PORT) {
 /** state/guard.pid 里的守护进程是否还活着（两个平台都是这个文件）。 */
 async function guardState() {
   try {
-    if (APP.state === null) return { pid: null, alive: false }
-    const raw = await readFile(join(APP.state, 'guard.pid'), 'utf8')
+    if (app().state === null) return { pid: null, alive: false }
+    const raw = await readFile(join(app().state, 'guard.pid'), 'utf8')
     const pid = Number(raw.trim())
     if (!Number.isInteger(pid) || pid <= 0) return { pid: null, alive: false }
     process.kill(pid, 0)
@@ -204,7 +213,7 @@ function runCommand(command, args, options) {
   return new Promise((resolve) => {
     const startedAt = Date.now()
     const child = spawn(command, args, {
-      cwd: APP.root ?? HERE,
+      cwd: app().root ?? HERE,
       windowsHide: true,
       env: { ...process.env, ...(options.env ?? {}) },
     })
@@ -313,7 +322,7 @@ const UNSUPPORTED = `不支持的平台 ${process.platform}：这个插件只做
 async function startWatchdog() {
   requireApp()
   if (IS_WIN) {
-    return runPowerShell(join(HERE, 'start-silent.ps1'), ['-Root', APP.repo ?? '', '-RelayPort', String(RELAY_PORT)], {
+    return runPowerShell(join(HERE, 'start-silent.ps1'), ['-Root', app().repo ?? '', '-RelayPort', String(RELAY_PORT)], {
       action: '启动看门狗(静默)',
       timeoutMs: 240_000,
     })
@@ -337,7 +346,7 @@ function runWithProxy(command, options) {
 function git(args, env) {
   return new Promise((resolve) => {
     const child = spawn(GIT, args, {
-      cwd: APP.repo ?? HERE,
+      cwd: app().repo ?? HERE,
       windowsHide: true,
       env: { ...process.env, ...(env ?? {}) },
     })
@@ -402,8 +411,8 @@ async function commitAndPush(message) {
 /** 看门狗自己的日志（logs/watchdog_YYYYMMDD.log）尾部若干行。 */
 async function watchdogLogTail(count = 50) {
   try {
-    if (APP.logs === null) return { lines: [], file: '', at: null }
-    const dir = APP.logs
+    if (app().logs === null) return { lines: [], file: '', at: null }
+    const dir = app().logs
     const names = (await readdir(dir)).filter((name) => /^watchdog_\d{8}\.log$/.test(name)).sort()
     if (names.length === 0) return { lines: [], file: '', at: null }
     const file = join(dir, names[names.length - 1])
@@ -466,9 +475,9 @@ function registerRoutes(ctx) {
             running: relay || guard.alive,
             busy: busy === null ? null : { action: busy.action, elapsedMs: Date.now() - busy.startedAt },
             last,
-            platform: APP.platform,
-            repo: APP.repo,
-            root: APP.root,
+            platform: app().platform,
+            repo: app().repo,
+            root: app().root,
             mode: SETTINGS.launch_mode,
           },
         })
@@ -558,10 +567,10 @@ function registerRoutes(ctx) {
 }
 
 export function apply(ctx) {
-  if (APP.root === null) {
+  if (app().root === null) {
     ctx.logger?.warn?.('vpn-watchdog: 找不到看门狗仓库（VPN_WATCHDOG_ROOT / 常见克隆路径），面板会显示但动作会失败')
   } else {
-    ctx.logger?.info?.(`vpn-watchdog: ${APP.platform} · ${APP.root} · 中转口 ${RELAY_PORT}`)
+    ctx.logger?.info?.(`vpn-watchdog: ${app().platform} · ${app().root} · 中转口 ${RELAY_PORT}`)
   }
   registerRoutes(ctx)
 }
